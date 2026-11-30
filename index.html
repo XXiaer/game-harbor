@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星港 GameHarbor · 游戏平台</title>
+<style>
+  :root{
+    --bg0:#0b0d16; --bg1:#12152a; --bg2:#181c34;
+    --panel:rgba(255,255,255,.04); --panel2:rgba(255,255,255,.07);
+    --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.16);
+    --text:#eef0f8; --dim:#a6adc9; --faint:#6a7190;
+    --accent:#7c5cff; --accent2:#22d3ee; --hot:#ffb74d;
+    --grad:linear-gradient(135deg,#7c5cff,#22d3ee);
+    --grad-warm:linear-gradient(135deg,#ff7c9f,#ffb74d);
+    --r-sm:10px; --r-md:16px; --r-lg:22px;
+    --shadow:0 18px 50px rgba(0,0,0,.5);
+    --font:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--font); color:var(--text); background:
+      radial-gradient(1100px 600px at 12% -8%, rgba(124,92,255,.18), transparent 60%),
+      radial-gradient(900px 600px at 88% -12%, rgba(34,211,238,.14), transparent 55%),
+      linear-gradient(180deg, var(--bg0), var(--bg1) 40%, var(--bg0));
+    min-height:100vh; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  ::selection{background:rgba(124,92,255,.4);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px;border:2px solid transparent;background-clip:content-box;}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24);background-clip:content-box;}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{position:sticky;top:0;z-index:50;
+    background:rgba(13,15,26,.72); backdrop-filter:blur(16px) saturate(140%);
+    border-bottom:1px solid var(--border);}
+  .topbar-inner{display:flex;align-items:center;gap:22px;height:64px;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.5px;}
+  .logo svg{width:28px;height:28px;flex:none;}
+  .logo em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .logo small{font-size:9px;letter-spacing:2.5px;color:var(--faint);font-weight:600;display:block;margin-top:1px;}
+  .nav{display:flex;gap:2px;}
+  .nav a{position:relative;padding:8px 14px;border-radius:10px;color:var(--dim);font-size:14px;font-weight:600;transition:.18s;}
+  .nav a:hover{color:var(--text);background:var(--panel);}
+  .nav a.active{color:var(--text);background:var(--panel2);}
+  .nav a.active::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:var(--grad);}
+
+  .spacer{flex:1;}
+  .search{position:relative;display:flex;align-items:center;}
+  .search svg{position:absolute;left:12px;width:16px;height:16px;color:var(--faint);pointer-events:none;}
+  .search input{width:210px;height:38px;padding:0 14px 0 36px;border-radius:12px;border:1px solid var(--border);
+    background:var(--panel);color:var(--text);font-size:13.5px;outline:none;transition:.18s;}
+  .search input:focus{border-color:var(--border2);background:var(--panel2);box-shadow:0 0 0 3px rgba(124,92,255,.16);}
+  .search input::placeholder{color:var(--faint);}
+
+  .icon-btn{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;color:var(--dim);transition:.18s;}
+  .icon-btn:hover{color:var(--text);background:var(--panel2);}
+  .icon-btn svg{width:19px;height:19px;}
+
+  /* 语言下拉 & 头像下拉 */
+  .dropdown{position:relative;}
+  .dd-trigger{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:11px;color:var(--dim);font-size:13.5px;font-weight:600;transition:.18s;}
+  .dd-trigger:hover{color:var(--text);background:var(--panel2);}
+  .dd-trigger svg{width:17px;height:17px;}
+  .dd-menu{position:absolute;top:48px;right:0;min-width:170px;padding:6px;border-radius:14px;
+    background:#1a1e33;border:1px solid var(--border2);box-shadow:var(--shadow);
+    opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:.16s;}
+  .dd-menu.open{opacity:1;transform:none;pointer-events:auto;}
+  .dd-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;font-size:13.5px;color:var(--dim);text-align:left;transition:.14s;}
+  .dd-menu button:hover{background:var(--panel2);color:var(--text);}
+  .dd-menu button .tick{margin-left:auto;color:var(--accent2);width:15px;height:15px;opacity:0;}
+  .dd-menu button.on .tick{opacity:1;}
+  .dd-menu .sep{height:1px;background:var(--border);margin:5px 4px;}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;border:2px solid transparent;background-clip:padding-box;position:relative;}
+  .avatar::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:2px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}
+
+  /* ---------- 轮播 ---------- */
+  .carousel{position:relative;margin-top:22px;border-radius:var(--r-lg);overflow:hidden;height:340px;box-shadow:var(--shadow);}
+  .slides{position:absolute;inset:0;}
+  .slide{position:absolute;inset:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:flex-end;
+    opacity:0;transform:scale(1.04);transition:opacity .6s ease,transform .6s ease;pointer-events:none;}
+  .slide.active{opacity:1;transform:none;pointer-events:auto;}
+  .slide .tag{display:inline-flex;align-items:center;gap:6px;width:max-content;padding:5px 11px;border-radius:999px;
+    font-size:12px;font-weight:700;letter-spacing:.5px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.22);}
+  .slide h2{font-size:40px;font-weight:900;letter-spacing:1px;margin:14px 0 8px;text-shadow:0 4px 24px rgba(0,0,0,.4);}
+  .slide p{font-size:15px;color:rgba(255,255,255,.82);max-width:520px;line-height:1.7;}
+  .slide .cta{margin-top:20px;display:flex;gap:12px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;font-size:14.5px;transition:.18s;}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(124,92,255,.4);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(124,92,255,.5);}
+  .btn-ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(4px);}
+  .btn-ghost:hover{background:rgba(255,255,255,.18);}
+  .car-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;
+    background:rgba(0,0,0,.32);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;z-index:5;transition:.18s;}
+  .car-nav:hover{background:rgba(0,0,0,.5);}
+  .car-nav svg{width:20px;height:20px;color:#fff;}
+  .car-nav.prev{left:18px;} .car-nav.next{right:18px;}
+  .dots{position:absolute;right:52px;bottom:24px;display:flex;gap:7px;z-index:5;}
+  .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);transition:.22s;cursor:pointer;}
+  .dot.active{width:24px;border-radius:5px;background:#fff;}
+
+  /* ---------- 区块标题 ---------- */
+  .sec{margin-top:40px;}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+  .sec-head h2{font-size:21px;font-weight:800;letter-spacing:.3px;}
+  .sec-head .more{margin-left:auto;color:var(--dim);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:4px;}
+  .sec-head .more:hover{color:var(--text);}
+  .sec-head .more svg{width:15px;height:15px;}
+
+  /* ---------- 公告横幅 ---------- */
+  .announce{display:flex;align-items:center;gap:14px;padding:15px 20px;border-radius:var(--r-md);
+    background:linear-gradient(100deg,rgba(124,92,255,.18),rgba(34,211,238,.10));border:1px solid var(--border);}
+  .announce .ic{width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;flex:none;}
+  .announce .ic svg{width:20px;height:20px;color:#fff;}
+  .announce .txt{flex:1;}
+  .announce .txt b{font-size:14.5px;font-weight:700;}
+  .announce .txt span{font-size:13px;color:var(--dim);display:block;margin-top:2px;}
+  .announce .link{color:var(--accent2);font-size:13.5px;font-weight:700;white-space:nowrap;}
+  .announce .x{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--faint);}
+  .announce .x:hover{background:var(--panel2);color:var(--text);}
+  .announce .x svg{width:15px;height:15px;}
+
+  /* ---------- 分类标签 ---------- */
+  .cats{display:flex;gap:9px;flex-wrap:wrap;}
+  .chip{padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--dim);
+    background:var(--panel);border:1px solid var(--border);transition:.16s;}
+  .chip:hover{color:var(--text);border-color:var(--border2);}
+  .chip.active{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 6px 18px rgba(124,92,255,.35);}
+
+  /* ---------- 游戏卡片网格 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;display:flex;flex-direction:column;}
+  .card:hover{transform:translateY(-6px);border-color:var(--border2);box-shadow:0 20px 44px rgba(0,0,0,.5);}
+  .cover{position:relative;aspect-ratio:16/10;overflow:hidden;}
+  .cover .motif{position:absolute;inset:0;width:100%;height:100%;opacity:.9;}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.28));}
+  .badge{position:absolute;top:10px;left:10px;z-index:2;padding:3px 9px;border-radius:7px;font-size:11px;font-weight:800;
+    background:var(--grad-warm);color:#3a2410;}
+  .cover .play{position:absolute;inset:0;z-index:3;display:grid;place-items:center;opacity:0;transition:.2s;background:rgba(0,0,0,.28);}
+  .card:hover .cover .play{opacity:1;}
+  .cover .play span{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;
+    box-shadow:0 10px 26px rgba(0,0,0,.4);transform:scale(.8);transition:.2s;}
+  .card:hover .cover .play span{transform:scale(1);}
+  .cover .play svg{width:22px;height:22px;color:#1a1e33;margin-left:2px;}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px;flex:1;}
+  .body h3{font-size:15.5px;font-weight:800;letter-spacing:.2px;}
+  .body .sub{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meta{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:12.5px;color:var(--dim);}
+  .meta .num{font-weight:700;color:var(--hot);}
+  .meta .dl{display:flex;align-items:center;gap:4px;margin-left:auto;}
+  .meta .dl svg{width:13px;height:13px;color:var(--faint);}
+
+  /* 星级 */
+  .stars{display:inline-flex;gap:1.5px;align-items:center;}
+  .star{position:relative;width:13px;height:13px;display:inline-block;}
+  .star svg{width:100%;height:100%;display:block;fill:#2a2f4a;}
+  .star .fill{position:absolute;inset:0;overflow:hidden;width:0;}
+  .star .fill svg{fill:#ffc24d;}
+
+  .empty{grid-column:1/-1;text-align:center;padding:60px 0;color:var(--faint);font-size:15px;}
+
+  /* ---------- 页脚 ---------- */
+  footer{margin-top:64px;border-top:1px solid var(--border);background:rgba(0,0,0,.24);}
+  .foot{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:32px;padding:48px 0 36px;}
+  .foot .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-bottom:12px;}
+  .foot .brand svg{width:26px;height:26px;}
+  .foot .desc{color:var(--faint);font-size:13px;line-height:1.8;max-width:280px;}
+  .foot h4{font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text);}
+  .foot ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .foot ul a{color:var(--faint);font-size:13.5px;transition:.15s;}
+  .foot ul a:hover{color:var(--text);}
+  .foot-bottom{border-top:1px solid var(--border);padding:18px 0;display:flex;align-items:center;gap:16px;color:var(--faint);font-size:12.5px;flex-wrap:wrap;}
+  .foot-bottom .l{display:flex;gap:16px;align-items:center;}
+  .foot-bottom a:hover{color:var(--text);}
+
+  /* ---------- 设置面板 ---------- */
+  .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+    background:rgba(6,7,12,.66);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.2s;}
+  .modal.open{opacity:1;pointer-events:auto;}
+  .modal-panel{width:min(560px,100%);max-height:88vh;overflow:auto;background:#181c33;border:1px solid var(--border2);
+    border-radius:20px;box-shadow:var(--shadow);transform:translateY(14px);transition:.2s;}
+  .modal.open .modal-panel{transform:none;}
+  .modal-head{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#181c33;}
+  .modal-head h2{font-size:18px;font-weight:800;}
+  .modal-head .x{margin-left:auto;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--dim);}
+  .modal-head .x:hover{background:var(--panel2);color:var(--text);}
+  .modal-head .x svg{width:17px;height:17px;}
+  .modal-body{padding:8px 24px 22px;}
+  .set-group{padding:18px 0;border-bottom:1px solid var(--border);}
+  .set-group:last-child{border-bottom:none;}
+  .set-group h3{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:14px;}
+  .set-row{display:flex;align-items:center;gap:12px;padding:9px 0;}
+  .set-row .lab{flex:1;}
+  .set-row .lab b{font-size:14.5px;font-weight:600;display:block;}
+  .set-row .lab span{font-size:12px;color:var(--faint);margin-top:2px;display:block;}
+  select{height:36px;padding:0 32px 0 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:13.5px;font-family:inherit;outline:none;cursor:pointer;}
+  select:focus{border-color:var(--border2);}
+  select option{background:#181c33;color:var(--text);}
+
+  .switch{position:relative;width:44px;height:24px;flex:none;}
+  .switch input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2;}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.14);transition:.2s;}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;}
+  .switch input:checked + .track{background:var(--grad);}
+  .switch input:checked + .track::after{left:23px;}
+
+  .seg{display:flex;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:3px;}
+  .seg button{padding:7px 15px;border-radius:8px;font-size:13px;font-weight:600;color:var(--dim);transition:.15s;}
+  .seg button.active{background:var(--grad);color:#fff;}
+
+  .key-row{display:flex;align-items:center;gap:12px;padding:8px 0;}
+  .key-row .lab{flex:1;font-size:14px;font-weight:600;}
+  .kbd{min-width:72px;padding:7px 13px;border-radius:9px;border:1px solid var(--border2);background:var(--panel2);
+    font-size:13px;font-weight:700;text-align:center;font-family:inherit;color:var(--text);transition:.15s;}
+  .kbd.listening{border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 0 3px rgba(34,211,238,.18);}
+  .key-row .hint{font-size:11.5px;color:var(--faint);}
+  .modal-foot{position:sticky;bottom:0;background:#181c33;border-top:1px solid var(--border);padding:14px 24px;display:flex;justify-content:flex-end;gap:10px;}
+
+  @media (max-width:860px){
+    .nav{display:none;}
+    .search input{width:130px;}
+    .slide{padding:28px;}
+    .slide h2{font-size:28px;}
+    .foot{grid-template-columns:1fr 1fr;}
+    .carousel{height:280px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="logo" href="#" onclick="return false">
+      <svg viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#lg)"/><path d="M24 8c1 8 7 14 16 16-9 2-15 8-16 16-1-8-7-14-16-16 9-2 15-8 16-16z" fill="#fff"/></svg>
+      <span><em data-i18n="brand">星港</em><small data-i18n="brand_sub">GAME HARBOR</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#" class="active" data-i18n="nav_home">首页</a>
+      <a href="#" data-i18n="nav_library">游戏库</a>
+      <a href="#" data-i18n="nav_rank">排行榜</a>
+      <a href="#" data-i18n="nav_store">商城</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+      <input id="searchInput" type="text" data-i18n-ph="search_ph" placeholder="搜索游戏…">
+    </div>
+    <button class="icon-btn" id="btnSettings" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+    </button>
+    <div class="dropdown" id="langDrop">
+      <button class="dd-trigger" id="langTrigger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        <span id="langLabel">中文</span>
+      </button>
+      <div class="dd-menu" id="langMenu"></div>
+    </div>
+    <div class="dropdown" id="profileDrop">
+      <button class="dd-trigger" id="profileTrigger" style="padding:0">
+        <span class="avatar">游</span>
+      </button>
+      <div class="dd-menu" id="profileMenu"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 轮播 -->
+  <section class="carousel" id="carousel">
+    <div class="slides" id="slides"></div>
+    <button class="car-nav prev" id="carPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="car-nav next" id="carNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <!-- 公告 -->
+  <section class="sec" style="margin-top:22px">
+    <div class="announce" id="announce">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></div>
+      <div class="txt">
+        <b data-i18n="announce_title">夏日嘉年华开启！</b>
+        <span data-i18n="announce_desc">活动期间登录即领限定皮肤，每日签到抽大奖，全场新游 8 折起。</span>
+      </div>
+      <a href="#" class="link" data-i18n="announce_link">查看详情</a>
+      <button class="x" id="announceClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 分类 -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 data-i18n="sec_games">热门游戏</h2>
+      <a class="more" href="#"><span data-i18n="view_all">查看全部</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <!-- 卡片网格 -->
+  <section class="sec" style="margin-top:22px">
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="brand">
+          <svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#lg)"/><path d="M24 8c1 8 7 14 16 16-9 2-15 8-16 16-1-8-7-14-16-16 9-2 15-8 16-16z" fill="#fff"/></svg>
+          <span data-i18n="brand">星港</span>
+        </div>
+        <p class="desc" data-i18n="footer_desc">星港是一个汇聚海量精品游戏的平台，为你提供发现、下载与分享游戏的快乐港湾。</p>
+      </div>
+      <div><h4 data-i18n="footer_about">关于</h4><ul><li><a href="#" data-i18n="f_about_us">关于我们</a></li><li><a href="#" data-i18n="f_join">加入我们</a></li><li><a href="#" data-i18n="f_news">新闻动态</a></li></ul></div>
+      <div><h4 data-i18n="footer_help">帮助</h4><ul><li><a href="#" data-i18n="f_faq">常见问题</a></li><li><a href="#" data-i18n="f_guide">使用指南</a></li><li><a href="#" data-i18n="f_feedback">意见反馈</a></li></ul></div>
+      <div><h4 data-i18n="footer_legal">法律</h4><ul><li><a href="#" data-i18n="f_privacy">隐私政策</a></li><li><a href="#" data-i18n="f_terms">服务条款</a></li><li><a href="#" data-i18n="f_cookie">Cookie 政策</a></li></ul></div>
+      <div><h4 data-i18n="footer_contact">联系</h4><ul><li><a href="#" data-i18n="f_support">客服支持</a></li><li><a href="#" data-i18n="f_business">商务合作</a></li><li><a href="#" data-i18n="f_email">contact@gameharbor.com</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span data-i18n="copyright">© 2026 星港 GameHarbor · 保留所有权利</span>
+      <div class="l">
+        <a href="#" data-i18n="f_privacy">隐私政策</a>
+        <a href="#" data-i18n="f_terms">服务条款</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- 设置面板 -->
+<div class="modal" id="settingsModal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 data-i18n="set_title">设置</h2>
+      <button class="x" id="setClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="set-group">
+        <h3 data-i18n="set_lang_group">语言 / Language</h3>
+        <div class="set-row">
+          <div class="lab"><b data-i18n="set_language">界面语言</b><span data-i18n="set_language_desc">选择界面显示语言</span></div>
+          <select id="setLang"></select>
+        </div>
+      </div>
+      <div class="set-group">
+        <h3 data-i18n="set_audio_group">音频</h3>
+        <div class="set-row">
+          <div class="lab"><b data-i18n="set_sfx">音效</b><span data-i18n="set_sfx_desc">按钮与操作音效</span></div>
+          <label class="switch"><input type="checkbox" id="setSfx"><span class="track"></span></label>
+        </div>
+        <div class="set-row">
+          <div class="lab"><b data-i18n="set_music">音乐</b><span data-i18n="set_music_desc">背景音乐</span></div>
+          <label class="switch"><input type="checkbox" id="setMusic"><span class="track"></span></label>
+        </div>
+      </div>
+      <div class="set-group">
+        <h3 data-i18n="set_video_group">画面</h3>
+        <div class="set-row">
+          <div class="lab"><b data-i18n="set_quality">画面质量</b><span data-i18n="set_quality_desc">影响渲染细节与性能</span></div>
+          <div class="seg" id="segQuality"></div>
+        </div>
+        <div class="set-row">
+          <div class="lab"><b data-i18n="set_resolution">分辨率</b><span data-i18n="set_resolution_desc">选择渲染分辨率</span></div>
+          <select id="setResolution"></select>
+        </div>
+      </div>
+      <div class="set-group">
+        <h3 data-i18n="set_key_group">键位配置</h3>
+        <div id="keyList"></div>
+        <div class="key-row"><span class="hint" data-i18n="set_key_hint">点击按键框后，按下新按键即可重新绑定，按 Esc 取消。</span></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="setReset" data-i18n="set_reset">恢复默认</button>
+      <button class="btn btn-primary" id="setDone" data-i18n="set_done">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 数据 ============ */
+const LANG_META = { zh:{name:'中文'}, en:{name:'English'}, ja:{name:'日本語'} };
+const I18N = {
+  zh:{ brand:'星港', brand_sub:'GAME HARBOR',
+    nav_home:'首页', nav_library:'游戏库', nav_rank:'排行榜', nav_store:'商城', search_ph:'搜索游戏…',
+    view_all:'查看全部', sec_games:'热门游戏',
+    announce_title:'夏日嘉年华开启！', announce_desc:'活动期间登录即领限定皮肤，每日签到抽大奖，全场新游 8 折起。', announce_link:'查看详情',
+    cat_all:'全部', cat_action:'动作', cat_adv:'冒险', cat_strategy:'策略', cat_racing:'竞速', cat_casual:'休闲', cat_sim:'模拟', cat_shooter:'射击', cat_music:'音乐',
+    downloads:'下载', play:'开始', no_results:'未找到相关游戏',
+    hot:'热门', new:'新品', hero_cta:'立即游玩', hero_more:'了解更多',
+    profile:'个人资料', my_games:'我的游戏', sign_out:'退出登录',
+    set_title:'设置', set_lang_group:'语言', set_language:'界面语言', set_language_desc:'选择界面显示语言',
+    set_audio_group:'音频', set_sfx:'音效', set_sfx_desc:'按钮与操作音效', set_music:'音乐', set_music_desc:'背景音乐',
+    set_video_group:'画面', set_quality:'画面质量', set_quality_desc:'影响渲染细节与性能', set_resolution:'分辨率', set_resolution_desc:'选择渲染分辨率',
+    q_low:'低', q_med:'中', q_high:'高', res_auto:'自动',
+    set_key_group:'键位配置', key_move:'移动', key_attack:'攻击', key_skill:'技能', key_dash:'闪避', key_pause:'暂停',
+    set_key_hint:'点击按键框后，按下新按键即可重新绑定，按 Esc 取消。',
+    set_reset:'恢复默认', set_done:'完成',
+    footer_desc:'星港是一个汇聚海量精品游戏的平台，为你提供发现、下载与分享游戏的快乐港湾。',
+    footer_about:'关于', footer_help:'帮助', footer_legal:'法律', footer_contact:'联系',
+    f_about_us:'关于我们', f_join:'加入我们', f_news:'新闻动态', f_faq:'常见问题', f_guide:'使用指南', f_feedback:'意见反馈',
+    f_privacy:'隐私政策', f_terms:'服务条款', f_cookie:'Cookie 政策', f_support:'客服支持', f_business:'商务合作', f_email:'contact@gameharbor.com',
+    copyright:'© 2026 星港 GameHarbor · 保留所有权利',
+  },
+  en:{ brand:'GameHarbor', brand_sub:'GAME HARBOR',
+    nav_home:'Home', nav_library:'Library', nav_rank:'Leaderboard', nav_store:'Store', search_ph:'Search games…',
+    view_all:'View all', sec_games:'Popular Games',
+    announce_title:'Summer Carnival is here!', announce_desc:'Log in to claim exclusive skins, daily check-in for big prizes, up to 20% off new games.', announce_link:'Details',
+    cat_all:'All', cat_action:'Action', cat_adv:'Adventure', cat_strategy:'Strategy', cat_racing:'Racing', cat_casual:'Casual', cat_sim:'Simulation', cat_shooter:'Shooter', cat_music:'Rhythm',
+    downloads:'downloads', play:'Play', no_results:'No games found',
+    hot:'Hot', new:'New', hero_cta:'Play Now', hero_more:'Learn more',
+    profile:'Profile', my_games:'My Games', sign_out:'Sign out',
+    set_title:'Settings', set_lang_group:'Language', set_language:'Interface language', set_language_desc:'Choose display language',
+    set_audio_group:'Audio', set_sfx:'Sound effects', set_sfx_desc:'Button and action sounds', set_music:'Music', set_music_desc:'Background music',
+    set_video_group:'Display', set_quality:'Quality', set_quality_desc:'Affects rendering detail & performance', set_resolution:'Resolution', set_resolution_desc:'Choose render resolution',
+    q_low:'Low', q_med:'Medium', q_high:'High', res_auto:'Auto',
+    set_key_group:'Key bindings', key_move:'Move', key_attack:'Attack', key_skill:'Skill', key_dash:'Dash', key_pause:'Pause',
+    set_key_hint:'Click a key box, then press a new key to rebind. Press Esc to cancel.',
+    set_reset:'Reset to default', set_done:'Done',
+    footer_desc:'GameHarbor gathers thousands of great games, a happy harbor to discover, download and share.',
+    footer_about:'About', footer_help:'Help', footer_legal:'Legal', footer_contact:'Contact',
+    f_about_us:'About us', f_join:'Careers', f_news:'News', f_faq:'FAQ', f_guide:'Guides', f_feedback:'Feedback',
+    f_privacy:'Privacy Policy', f_terms:'Terms of Service', f_cookie:'Cookie Policy', f_support:'Support', f_business:'Business', f_email:'contact@gameharbor.com',
+    copyright:'© 2026 GameHarbor · All rights reserved',
+  },
+  ja:{ brand:'ゲーム港', brand_sub:'GAME HARBOR',
+    nav_home:'ホーム', nav_library:'ライブラリ', nav_rank:'ランキング', nav_store:'ストア', search_ph:'ゲームを検索…',
+    view_all:'すべて見る', sec_games:'人気ゲーム',
+    announce_title:'夏祭り開催中！', announce_desc:'期間中ログインで限定スキン、毎日チェックインで豪華賞品、新作が最大 20% オフ。', announce_link:'詳細',
+    cat_all:'すべて', cat_action:'アクション', cat_adv:'アドベンチャー', cat_strategy:'ストラテジー', cat_racing:'レーシング', cat_casual:'カジュアル', cat_sim:'シミュレーション', cat_shooter:'シューティング', cat_music:'リズム',
+    downloads:'ダウンロード', play:'プレイ', no_results:'該当するゲームなし',
+    hot:'人気', new:'新作', hero_cta:'今すぐプレイ', hero_more:'詳しく見る',
+    profile:'プロフィール', my_games:'マイゲーム', sign_out:'ログアウト',
+    set_title:'設定', set_lang_group:'言語', set_language:'表示言語', set_language_desc:'表示する言語を選択',
+    set_audio_group:'オーディオ', set_sfx:'効果音', set_sfx_desc:'ボタンと操作の効果音', set_music:'音楽', set_music_desc:'背景音楽',
+    set_video_group:'画面', set_quality:'画質', set_quality_desc:'描画の詳細と性能に影響', set_resolution:'解像度', set_resolution_desc:'描画解像度を選択',
+    q_low:'低', q_med:'中', q_high:'高', res_auto:'自動',
+    set_key_group:'キー設定', key_move:'移動', key_attack:'攻撃', key_skill:'スキル', key_dash:'ダッシュ', key_pause:'一時停止',
+    set_key_hint:'キー枠をクリック後、新しいキーを押して再割当て。Esc でキャンセル。',
+    set_reset:'デフォルトに戻す', set_done:'完了',
+    footer_desc:'ゲーム港は多数の名作が集まるプラットフォーム。発見・ダウンロード・共有の楽しい港。',
+    footer_about:'会社情報', footer_help:'ヘルプ', footer_legal:'法的事項', footer_contact:'お問い合わせ',
+    f_about_us:'会社概要', f_join:'採用情報', f_news:'ニュース', f_faq:'よくある質問', f_guide:'ガイド', f_feedback:'フィードバック',
+    f_privacy:'プライバシーポリシー', f_terms:'利用規約', f_cookie:'Cookie ポリシー', f_support:'サポート', f_business:'ビジネス', f_email:'contact@gameharbor.com',
+    copyright:'© 2026 ゲーム港 GameHarbor · All rights reserved',
+  },
+};
+
+const GAMES = [
+  {id:'starfall', cat:'action', rating:4.9, dl:12800000, hot:true,
+    n:{zh:'星陨之刃', en:'Starfall Blade', ja:'スターフォール'},
+    s:{zh:'快节奏的星刃连斩', en:'Fast-paced blade combos', ja:'疾走感あふれる剣戟'},
+    c1:'#ff6b6b', c2:'#c0392b'},
+  {id:'dragon', cat:'adv', rating:4.9, dl:8100000, hot:true,
+    n:{zh:'龙之契约', en:'Dragon Pact', ja:'ドラゴン契約'},
+    s:{zh:'与巨龙缔结羁绊的冒险', en:'Forge a bond with dragons', ja:'竜と絆を結ぶ冒険'},
+    c1:'#ef4444', c2:'#7f1d1d'},
+  {id:'legion', cat:'strategy', rating:4.7, dl:8800000,
+    n:{zh:'军团纪元', en:'Legion Age', ja:'レギオンエイジ'},
+    s:{zh:'运筹帷幄的大军团战略', en:'Grand-scale legion strategy', ja:'大軍団を率いる戦略'},
+    c1:'#8b5cf6', c2:'#6d28d9'},
+  {id:'wonder', cat:'adv', rating:4.8, dl:9600000, new:true,
+    n:{zh:'幻境奇缘', en:'Wonder Realms', ja:'ワンダーレルム'},
+    s:{zh:'探索梦幻开放世界', en:'Explore a dreamlike open world', ja:'幻想のオープンワールド'},
+    c1:'#22d3ee', c2:'#0ea5e9'},
+  {id:'apex', cat:'racing', rating:4.6, dl:7300000,
+    n:{zh:'巅峰赛车', en:'Apex Racing', ja:'エイペックス'},
+    s:{zh:'肾上腺素飙升的竞速', en:'Adrenaline-fueled racing', ja:'アドレナリン全開'},
+    c1:'#f59e0b', c2:'#ea580c'},
+  {id:'bubble', cat:'casual', rating:4.5, dl:15000000, hot:true,
+    n:{zh:'泡泡物语', en:'Bubble Tale', ja:'バブルテイル'},
+    s:{zh:'轻松解压的泡泡消除', en:'Relaxing bubble popping', ja:'癒しのバブルパズル'},
+    c1:'#f472b6', c2:'#db2777'},
+  {id:'pixel', cat:'action', rating:4.8, dl:6200000,
+    n:{zh:'像素地牢', en:'Pixel Dungeon', ja:'ピクセルダンジョン'},
+    s:{zh:'每一次探险都不同', en:'Every run is different', ja:'毎回違う冒険'},
+    c1:'#34d399', c2:'#059669'},
+  {id:'stellar', cat:'strategy', rating:4.7, dl:5400000,
+    n:{zh:'星海远征', en:'Stellar Voyage', ja:'ステラヴォヤージュ'},
+    s:{zh:'指挥舰队远征深空', en:'Command fleets across deep space', ja:'艦隊を率いて深宇宙へ'},
+    c1:'#6366f1', c2:'#4338ca'},
+  {id:'ninja', cat:'action', rating:4.6, dl:4900000,
+    n:{zh:'忍者残影', en:'Ninja Afterimage', ja:'ニンジャ残影'},
+    s:{zh:'残影般的迅捷格斗', en:'Swift shadow-like combat', ja:'残像のごとく疾る'},
+    c1:'#64748b', c2:'#334155'},
+  {id:'farm', cat:'sim', rating:4.4, dl:11000000,
+    n:{zh:'农场物语', en:'Farm Story', ja:'ファームストーリー'},
+    s:{zh:'经营你的梦幻农场', en:'Build your dream farm', ja:'夢の農場を経営'},
+    c1:'#4ade80', c2:'#16a34a'},
+  {id:'soul', cat:'music', rating:4.7, dl:3600000, new:true,
+    n:{zh:'灵魂节拍', en:'Soul Beat', ja:'ソウルビート'},
+    s:{zh:'跟着节奏挥洒旋律', en:'Groove to the beat', ja:'リズムに身を委ねる'},
+    c1:'#a855f7', c2:'#7e22ce'},
+  {id:'border', cat:'shooter', rating:4.5, dl:4100000,
+    n:{zh:'边境哨站', en:'Border Outpost', ja:'ボーダー前哨'},
+    s:{zh:'守卫最后的防线', en:'Hold the final frontier', ja:'最後の防衛線を守る'},
+    c1:'#fb923c', c2:'#c2410c'},
+];
+
+const CATS = ['all','action','adv','strategy','racing','casual','sim','shooter','music'];
+const FEATURED = ['starfall','dragon','legion','wonder'];
+
+/* ============ 状态 ============ */
+const store = {
+  get(k,d){ try{ const v=JSON.parse(localStorage.getItem('gh_'+k)); return v==null?d:v; }catch(e){ return d; } },
+  set(k,v){ localStorage.setItem('gh_'+k, JSON.stringify(v)); }
+};
+let lang = store.get('lang','zh');
+const DEF_KEYS = { move:'WASD', attack:'Space', skill:'K', dash:'Shift', pause:'Esc' };
+const _storedSettings = store.get('settings',{});
+let settings = Object.assign({ sfx:true, music:true, quality:'high', resolution:'auto', keys:{} }, _storedSettings);
+settings.keys = Object.assign({}, DEF_KEYS, _storedSettings.keys||{});
+let activeCat = 'all';
+let query = '';
+let carouselIdx = 0;
+let carouselTimer = null;
+
+const $ = id => document.getElementById(id);
+const KEY_LABEL = { ' ':'Space','ArrowUp':'↑','ArrowDown':'↓','ArrowLeft':'←','ArrowRight':'→','Escape':'Esc','Enter':'Enter','Shift':'Shift','Tab':'Tab','Control':'Ctrl','Alt':'Alt','CapsLock':'Caps','Backspace':'⌫' };
+const keyLabel = k => KEY_LABEL[k] || (k && k.length===1 ? k.toUpperCase() : k);
+
+/* ============ i18n ============ */
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
+function applyI18n(){
+  document.documentElement.lang = lang==='zh'?'zh-CN':(lang==='ja'?'ja':'en');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
+  document.title = t('brand') + ' · ' + (lang==='zh'?'游戏平台':(lang==='ja'?'ゲームプラットフォーム':'Game Platform'));
+  $('langLabel').textContent = LANG_META[lang].name;
+}
+function fmtDl(n){
+  if(lang==='en'){ return n>=1e9 ? (n/1e9).toFixed(1)+'B' : n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e3 ? (n/1e3).toFixed(1)+'K' : n; }
+  return n>=1e8 ? (n/1e8).toFixed(1)+'亿' : n>=1e4 ? (n/1e4).toFixed(1)+'万' : n;
+}
+
+/* ============ 渲染 ============ */
+const STARPATH = "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
+function starBar(r){
+  let h='<div class="stars">';
+  for(let i=0;i<5;i++){ const f=Math.max(0,Math.min(1,r-i));
+    h+='<span class="star"><svg viewBox="0 0 24 24"><path d="'+STARPATH+'"/></svg><span class="fill" style="width:'+(f*100).toFixed(1)+'%"><svg viewBox="0 0 24 24"><path d="'+STARPATH+'"/></svg></span></span>'; }
+  return h+'</div>';
+}
+const MOTIFS = [
+  '<circle cx="80" cy="70" r="46" fill="rgba(255,255,255,.12)"/>',
+  '<rect x="42" y="30" width="76" height="76" rx="16" fill="rgba(255,255,255,.12)" transform="rotate(12 80 68)"/>',
+  '<path d="M80 20 L128 88 L32 88 Z" fill="rgba(255,255,255,.12)"/>',
+  '<path d="M80 24 L112 80 L80 136 L48 80 Z" fill="rgba(255,255,255,.12)"/>',
+  '<circle cx="80" cy="68" r="40" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="10"/>',
+  '<path d="M40 88 L80 30 L120 88" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="8" stroke-linecap="round"/>',
+];
+function motif(i){ return '<svg class="motif" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid slice">'+MOTIFS[i%MOTIFS.length]+'</svg>'; }
+
+function renderCategories(){
+  $('cats').innerHTML = CATS.map(c=>{
+    const label = c==='all' ? t('cat_all') : t('cat_'+c);
+    return '<button class="chip'+(c===activeCat?' active':'')+'" data-cat="'+c+'">'+label+'</button>';
+  }).join('');
+}
+function filteredGames(){
+  return GAMES.filter(g=>{
+    const catOk = activeCat==='all' || g.cat===activeCat;
+    const q = query.trim().toLowerCase();
+    const qOk = !q || (g.n.zh+g.n.en+g.n.ja+g.s.zh+g.s.en+g.s.ja).toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+}
+function renderGames(){
+  const list = filteredGames();
+  if(!list.length){ $('grid').innerHTML = '<div class="empty">'+t('no_results')+'</div>'; return; }
+  $('grid').innerHTML = list.map((g,i)=>{
+    const badge = g.hot ? '<span class="badge">'+t('hot')+'</span>' : (g.new ? '<span class="badge">'+t('new')+'</span>' : '');
+    return '<article class="card">'
+      + '<div class="cover" style="background:linear-gradient(140deg,'+g.c1+','+g.c2+')">'
+      + motif(GAMES.indexOf(g)) + badge
+      + '<div class="play"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></div>'
+      + '</div>'
+      + '<div class="body"><h3>'+g.n[lang]+'</h3><p class="sub">'+g.s[lang]+'</p>'
+      + '<div class="meta">'+starBar(g.rating)+'<span class="num">'+g.rating.toFixed(1)+'</span>'
+      + '<span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>'+fmtDl(g.dl)+'</span></div>'
+      + '</div></article>';
+  }).join('');
+}
+function renderCarousel(){
+  $('slides').innerHTML = FEATURED.map((id,i)=>{
+    const g = GAMES.find(x=>x.id===id);
+    const tag = g.hot ? t('hot') : (g.new ? t('new') : (CATS_label(g.cat)));
+    return '<div class="slide'+(i===carouselIdx?' active':'')+'" style="background:linear-gradient(115deg,'+g.c1+' 0%,'+g.c2+' 55%,#0b0d16 130%)">'
+      + '<span class="tag">'+tag+'</span>'
+      + '<h2>'+g.n[lang]+'</h2>'
+      + '<p>'+g.s[lang]+'</p>'
+      + '<div class="cta"><button class="btn btn-primary" data-play="'+id+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'+t('hero_cta')+'</button><button class="btn btn-ghost" data-more="'+id+'">'+t('hero_more')+'</button></div>'
+      + '</div>';
+  }).join('');
+  $('dots').innerHTML = FEATURED.map((_,i)=>'<span class="dot'+(i===carouselIdx?' active':'')+'" data-dot="'+i+'"></span>').join('');
+}
+function CATS_label(c){ return c==='all'?t('cat_all'):t('cat_'+c); }
+
+/* ============ 下拉 ============ */
+function buildDropdowns(){
+  $('langMenu').innerHTML = Object.keys(LANG_META).map(k=>
+    '<button data-lang="'+k+'" class="'+(k===lang?'on':'')+'">'+LANG_META[k].name+'<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></button>'
+  ).join('');
+  $('profileMenu').innerHTML = '<button data-p="profile">'+t('profile')+'</button><button data-p="games">'+t('my_games')+'</button><div class="sep"></div><button data-p="out">'+t('sign_out')+'</button>';
+}
+
+/* ============ 设置面板 ============ */
+function buildSettings(){
+  $('setLang').innerHTML = Object.keys(LANG_META).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANG_META[k].name+'</option>').join('');
+  $('segQuality').innerHTML = ['low','med','high'].map(q=>'<button data-q="'+q+'" class="'+(settings.quality===q?'active':'')+'">'+t('q_'+q)+'</button>').join('');
+  $('setResolution').innerHTML = ['auto','1280x720','1920x1080','2560x1440'].map(r=>'<option value="'+r+'"'+(settings.resolution===r?' selected':'')+'>'+(r==='auto'?t('res_auto'):r)+'</option>').join('');
+  $('setSfx').checked = settings.sfx;
+  $('setMusic').checked = settings.music;
+  const keys = [['move',t('key_move'),false],['attack',t('key_attack'),true],['skill',t('key_skill'),true],['dash',t('key_dash'),true],['pause',t('key_pause'),true]];
+  $('keyList').innerHTML = keys.map(([k,label,bindable])=>
+    '<div class="key-row"><span class="lab">'+label+'</span>'
+    + (bindable ? '<button class="kbd" data-key="'+k+'">'+keyLabel(settings.keys[k])+'</button>' : '<span class="kbd" style="border-style:dashed">'+settings.keys[k]+'</span>')
+    + '</div>').join('');
+}
+
+/* ============ 事件 ============ */
+let listeningKey = null;
+function bindEvents(){
+  // 语言
+  $('langMenu').addEventListener('click', e=>{
+    const b = e.target.closest('[data-lang]'); if(!b) return;
+    setLang(b.dataset.lang);
+  });
+  $('langTrigger').addEventListener('click', e=>{ e.stopPropagation(); $('langMenu').classList.toggle('open'); $('profileMenu').classList.remove('open'); });
+  $('profileTrigger').addEventListener('click', e=>{ e.stopPropagation(); $('profileMenu').classList.toggle('open'); $('langMenu').classList.remove('open'); });
+  document.addEventListener('click', ()=>{ $('langMenu').classList.remove('open'); $('profileMenu').classList.remove('open'); });
+
+  // 设置
+  $('btnSettings').addEventListener('click', ()=>{ buildSettings(); openSettings(); });
+  $('setClose').addEventListener('click', closeSettings);
+  $('setDone').addEventListener('click', closeSettings);
+  $('settingsModal').addEventListener('click', e=>{ if(e.target===$('settingsModal')) closeSettings(); });
+  $('setReset').addEventListener('click', ()=>{
+    settings = { sfx:true, music:true, quality:'high', resolution:'auto', keys:Object.assign({},DEF_KEYS) };
+    saveSettings(); buildSettings();
+  });
+
+  $('setLang').addEventListener('change', e=> setLang(e.target.value));
+  $('setSfx').addEventListener('change', e=>{ settings.sfx=e.target.checked; saveSettings(); });
+  $('setMusic').addEventListener('change', e=>{ settings.music=e.target.checked; saveSettings(); });
+  $('segQuality').addEventListener('click', e=>{ const b=e.target.closest('[data-q]'); if(!b) return; settings.quality=b.dataset.q; buildSettings(); saveSettings(); });
+  $('setResolution').addEventListener('change', e=>{ settings.resolution=e.target.value; saveSettings(); });
+
+  // 键位
+  $('keyList').addEventListener('click', e=>{
+    const b=e.target.closest('[data-key]'); if(!b) return;
+    listeningKey = b.dataset.key; b.classList.add('listening'); b.textContent='…';
+  });
+  document.addEventListener('keydown', e=>{
+    if(!listeningKey) return;
+    e.preventDefault(); e.stopPropagation();
+    if(e.key==='Escape'){ listeningKey=null; buildSettings(); return; }
+    settings.keys[listeningKey] = keyLabel(e.key);
+    listeningKey=null; saveSettings(); buildSettings();
+  });
+
+  // 分类 / 搜索
+  $('nav').addEventListener('click', e=>{
+    const a=e.target.closest('a'); if(!a) return; e.preventDefault();
+    $('nav').querySelectorAll('a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+  });
+  $('cats').addEventListener('click', e=>{
+    const c=e.target.closest('[data-cat]'); if(!c) return;
+    activeCat=c.dataset.cat; renderCategories(); renderGames();
+  });
+  $('searchInput').addEventListener('input', e=>{ query=e.target.value; renderGames(); });
+
+  // 轮播
+  $('carPrev').addEventListener('click', ()=> goSlide(carouselIdx-1));
+  $('carNext').addEventListener('click', ()=> goSlide(carouselIdx+1));
+  $('dots').addEventListener('click', e=>{ const d=e.target.closest('[data-dot]'); if(d) goSlide(+d.dataset.dot); });
+  $('carousel').addEventListener('mouseenter', stopCarousel);
+  $('carousel').addEventListener('mouseleave', startCarousel);
+
+  // 公告关闭
+  $('announceClose').addEventListener('click', ()=>{ $('announce').style.display='none'; });
+
+  // 卡片/轮播 CTA
+  $('grid').addEventListener('click', e=>{
+    const play=e.target.closest('.cover'); if(play) toast('▶ '+(lang==='zh'?'正在启动…':(lang==='ja'?'起動中…':'Launching…')));
+  });
+  $('slides').addEventListener('click', e=>{
+    if(e.target.closest('[data-play]')) toast('▶ '+(lang==='zh'?'正在启动…':(lang==='ja'?'起動中…':'Launching…')));
+    if(e.target.closest('[data-more]')) toast(lang==='zh'?'详情页开发中':'Details coming soon');
+  });
+}
+
+function setLang(l){
+  lang=l; store.set('lang',l); applyI18n(); buildDropdowns();
+  if($('settingsModal').classList.contains('open')) buildSettings();
+  renderCategories(); renderGames(); renderCarousel();
+}
+function saveSettings(){ store.set('settings', settings); }
+function openSettings(){ $('settingsModal').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeSettings(){ if(listeningKey){ listeningKey=null; } $('settingsModal').classList.remove('open'); document.body.style.overflow=''; }
+function goSlide(i){ carouselIdx=(i+FEATURED.length)%FEATURED.length; renderCarousel(); restartCarousel(); }
+function startCarousel(){ if(carouselTimer) return; carouselTimer=setInterval(()=>goSlide(carouselIdx+1), 4500); }
+function stopCarousel(){ if(carouselTimer){ clearInterval(carouselTimer); carouselTimer=null; } }
+function restartCarousel(){ stopCarousel(); startCarousel(); }
+
+/* toast */
+let toastTimer=null;
+function toast(msg){
+  let el=$('toast');
+  if(!el){ el=document.createElement('div'); el.id='toast';
+    el.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#1a1e33;border:1px solid rgba(255,255,255,.16);color:#eef0f8;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transition:.25s;z-index:200;pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg; requestAnimationFrame(()=>{ el.style.opacity='1'; el.style.transform='translateX(-50%) translateY(0)'; });
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(-50%) translateY(20px)'; }, 2200);
+}
+
+/* ============ 启动 ============ */
+function init(){
+  applyI18n(); buildDropdowns(); buildSettings();
+  renderCategories(); renderGames(); renderCarousel();
+  bindEvents(); startCarousel();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
